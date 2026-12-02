@@ -3,6 +3,7 @@ package io.github.inbox.order.web;
 import io.github.inbox.order.support.ApplicationIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -19,9 +20,11 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
     private static final String CREATE_ORDER = "$.paths['/api/v1/orders'].post.responses";
 
     private final MockMvc mockMvc;
+    private final BuildProperties buildProperties;
 
-    OpenApiDocumentIntegrationTest(MockMvc mockMvc) {
+    OpenApiDocumentIntegrationTest(MockMvc mockMvc, BuildProperties buildProperties) {
         this.mockMvc = mockMvc;
+        this.buildProperties = buildProperties;
     }
 
     @Test
@@ -46,5 +49,15 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
                         .value("#/components/schemas/OrderResponse"))
                 .andExpect(jsonPath("$.components.schemas.OrderStatus.enum[0]").value("CREATED"))
                 .andExpect(jsonPath("$.components.schemas.CreateOrderRequest.required[0]").exists());
+    }
+
+    @Test
+    @DisplayName("IT api-docs should document orders API metadata")
+    void apiDocs_shouldDocumentOrdersApiMetadata() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Orders API"))
+                .andExpect(jsonPath("$.info.version").value(buildProperties.getVersion()))
+                .andExpect(jsonPath("$.info.license.name").value("Apache 2.0"));
     }
 }

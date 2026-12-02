@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Service-specific OpenAPI metadata in `order-service` and `loyalty-service`: API titles and descriptions, Maven project version, and Apache 2.0 license (#87, @Arpit-Seth232)
 - Event replay in `order-service`: `POST /api/v1/admin/event-replays` sends published events to Kafka again
   under their original id and headers, so consumers skip what they have consumed; replays are logged as
   `event.replayed` and counted in `event_replays_total` (#76, #77, #78, #79, #80, @dmitriy-iliyov)

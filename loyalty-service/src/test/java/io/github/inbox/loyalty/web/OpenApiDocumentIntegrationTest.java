@@ -3,6 +3,7 @@ package io.github.inbox.loyalty.web;
 import io.github.inbox.loyalty.support.ApplicationIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -19,9 +20,11 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
     private static final String GET_BALANCE = "$.paths['/api/v1/customers/{customerId}/points'].get.responses";
 
     private final MockMvc mockMvc;
+    private final BuildProperties buildProperties;
 
-    OpenApiDocumentIntegrationTest(MockMvc mockMvc) {
+    OpenApiDocumentIntegrationTest(MockMvc mockMvc, BuildProperties buildProperties) {
         this.mockMvc = mockMvc;
+        this.buildProperties = buildProperties;
     }
 
     @Test
@@ -34,5 +37,15 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
                         .value("#/components/schemas/Problem"))
                 .andExpect(jsonPath(GET_BALANCE + "['200'].content['*/*'].schema.$ref")
                         .value("#/components/schemas/PointsBalanceResponse"));
+    }
+
+    @Test
+    @DisplayName("IT api-docs should document loyalty API metadata")
+    void apiDocs_shouldDocumentLoyaltyApiMetadata() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Loyalty API"))
+                .andExpect(jsonPath("$.info.version").value(buildProperties.getVersion()))
+                .andExpect(jsonPath("$.info.license.name").value("Apache 2.0"));
     }
 }
