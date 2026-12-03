@@ -3,7 +3,6 @@ package io.github.inbox.loyalty.web;
 import io.github.inbox.loyalty.support.ApplicationIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,11 +19,9 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
     private static final String GET_BALANCE = "$.paths['/api/v1/customers/{customerId}/points'].get.responses";
 
     private final MockMvc mockMvc;
-    private final BuildProperties buildProperties;
 
-    OpenApiDocumentIntegrationTest(MockMvc mockMvc, BuildProperties buildProperties) {
+    OpenApiDocumentIntegrationTest(MockMvc mockMvc) {
         this.mockMvc = mockMvc;
-        this.buildProperties = buildProperties;
     }
 
     @Test
@@ -40,12 +37,16 @@ class OpenApiDocumentIntegrationTest extends ApplicationIntegrationTest {
     }
 
     @Test
-    @DisplayName("IT api-docs should document loyalty API metadata")
-    void apiDocs_shouldDocumentLoyaltyApiMetadata() throws Exception {
+    @DisplayName("IT api-docs when requested should document loyalty API metadata")
+    void apiDocs_whenRequested_shouldDocumentLoyaltyApiMetadata() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Loyalty API"))
-                .andExpect(jsonPath("$.info.version").value(buildProperties.getVersion()))
-                .andExpect(jsonPath("$.info.license.name").value("Apache 2.0"));
+                .andExpect(jsonPath("$.info.description")
+                        .value("Manages customer loyalty points balances."))
+                .andExpect(jsonPath("$.info.version").value("0.1.0"))
+                .andExpect(jsonPath("$.info.license.name").value("Apache 2.0"))
+                .andExpect(jsonPath("$.info.license.url")
+                        .value("https://www.apache.org/licenses/LICENSE-2.0"));
     }
 }
